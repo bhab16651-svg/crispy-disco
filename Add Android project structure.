@@ -1,0 +1,1076 @@
+bahaa_owner_android/
+├── android/                          # تكوين Android أصلي (Gradle KTS)
+│   ├── app/
+│   │   ├── build.gradle.kts
+│   │   ├── src/
+│   │   │   ├── main/
+│   │   │   │   ├── AndroidManifest.xml
+│   │   │   │   ├── res/
+│   │   │   │   │   ├── xml/network_security_config.xml
+│   │   │   │   │   ├── values/strings.xml
+│   │   │   │   │   ├── values-night/themes.xml
+│   │   │   │   │   └── drawable/splash_screen.xml
+│   │   │   │   └── kotlin/com/bahaa/owner/MainActivity.kt
+│   │   │   └── release/              # ضع keystore.jks هنا (لا تُضف للـ Git)
+│   │   └── proguard-rules.pro
+│   ├── build.gradle.kts
+│   ├── settings.gradle.kts
+│   ├── gradle.properties
+│   ├── gradle/wrapper/gradle-wrapper.properties
+│   └── keystore.properties           # أنشئه من .example (لا يُضاف للـ Git)
+├── lib/                              # كود Dart
+│   ├── main.dart
+│   ├── bootstrap.dart                # تهيئة DI، قواعد البيانات، الخدمات
+│   ├── app/
+│   │   ├── app.dart
+│   │   ├── router.dart
+│   │   ├── themes.dart
+│   │   └── l10n/
+│   │       ├── app_localizations.dart
+│   │       ├── app_en.arb
+│   │       ├── app_ar.arb
+│   │       └── l10n.yaml
+│   ├── core/
+│   │   ├── config/env.dart
+│   │   ├── crypto/                   # تشفير، مفاتيح، JWT
+│   │   ├── database/                 # Drift (SQLite) — Offline First
+│   │   ├── network/                  # Dio + MQTT + Interceptors
+│   │   ├── bluetooth/                # flutter_blue_plus Wrapper
+│   │   ├── sync/                     # محرك المزامنة (Event Sourcing)
+│   │   ├── platform/                 # Method Channels (Foreground Service, Boot)
+│   │   ├── di/service_locator.dart   # GetIt
+│   │   └── utils/result.dart         # Result Monad
+│   ├── features/
+│   │   ├── auth/                     # Login, Register, PIN, Biometric
+│   │   ├── home/                     # Dashboard، Vehicle Selector
+│   │   ├── vehicle/                  # Control, Climate, Doors, Windows
+│   │   ├── diagnostics/              # OBD2, DTC, Health Monitor
+│   │   ├── security/                 # Anti-Theft, Alerts, Geofence
+│   │   ├── rain_guard/               # RainGuard UI + Local Logic
+│   │   ├── battery/                  # Battery AI UI
+│   │   ├── parking/                  # Smart Parking
+│   │   ├── settings/                 # Family, Privacy, Subscription, Firmware
+│   │   └── voice/                    # Driver AI (Arabic STT/TTS)
+│   └── shared/widgets/               # أزرار، بطاقات، مؤشرات تحميل عربي
+├── assets/
+│   ├── fonts/                        # Cairo, Tajawal
+│   ├── images/
+│   └── certs/                        # CA Certs للـ TLS Pinning
+├── test/                             # Unit + Widget Tests
+├── integration_test/                 # Integration Tests (Flutter Driver)
+├── .github/workflows/build_apk.yml   # CI/CD يبني APK/AAB تلقائيًا
+├── build_apk.sh                      # سكريپت بناء محلي واحد
+├── pubspec.yaml
+├── analysis_options.yaml
+├── melos.yaml                        # لإدارة المونوريبو (اختياري)
+└── README.md
+name: bahaa_owner
+description: "BAHAA SMART CAR AI — Owner App"
+version: 1.0.0+1
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # --- Core Architecture ---
+  flutter_localizations:
+    sdk: flutter
+  freezed_annotation: ^2.4.1
+  json_annotation: ^4.8.1
+  riverpod_annotation: ^2.3.3
+  get_it: ^7.6.4
+  equatable: ^2.0.5
+  result_dart: ^1.0.0          # Result Monad
+
+  # --- Database (Offline-First) ---
+  drift: ^2.18.0
+  sqlite3_flutter_libs: ^0.5.18
+  path_provider: ^2.1.2
+  path: ^1.8.3
+
+  # --- Network & Sync ---
+  dio: ^5.4.0
+  pretty_dio_logger: ^1.3.1
+  mqtt_client: ^10.3.0         # MQTT 5.0
+  connectivity_plus: ^5.0.2
+
+  # --- Bluetooth Low Energy ---
+  flutter_blue_plus: ^1.31.0
+  permission_handler: ^11.0.1
+
+  # --- Security & Crypto ---
+  flutter_secure_storage: ^9.0.0
+  pointycastle: ^3.7.3
+  jose: ^0.7.0                 # JWT/JWS/JWE
+  asn1lib: ^1.1.0              # X.509 Parsing
+
+  # --- Localization (AR First) ---
+  intl: ^0.19.0
+  flutter_gen_runner: ^5.3.1
+
+  # --- UI & Utilities ---
+  go_router: ^13.2.0
+  flutter_svg: ^2.0.9
+  cached_network_image: ^3.3.0
+  shimmer: ^3.0.0
+  flutter_animate: ^4.3.0
+  lottie: ^3.1.0
+
+  # --- Background / Platform ---
+  flutter_background_service: ^5.0.5
+  flutter_background_service_android: ^6.2.0
+  android_intent_plus: ^5.2.0
+  package_info_plus: ^4.2.0
+  device_info_plus: ^9.1.0
+
+  # --- Voice AI (Driver AI) ---
+  speech_to_text: ^6.6.0
+  flutter_tts: ^3.8.5
+
+  # --- Logging ---
+  logger: ^2.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  build_runner: ^2.4.7
+  freezed: ^2.4.5
+  json_serializable: ^6.7.1
+  riverpod_generator: ^2.3.9
+  drift_dev: ^2.18.0
+  flutter_gen: ^5.3.1
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/fonts/
+    - assets/images/
+    - assets/certs/
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+        - asset: assets/fonts/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-Regular.ttf
+        - asset: assets/fonts/Tajawal-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Tajawal-Bold.ttf
+          weight: 700
+plugins {
+    id("com.android.application")
+    id("kotlin-android")
+    id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services") // FCM
+    id("com.github.soshianpan.gradle-gpg-plugin") // Signing (Optional)
+}
+
+android {
+    namespace = "com.bahaa.owner"
+    compileSdk = 34
+    ndkVersion = "26.1.10909125"
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+
+    defaultConfig {
+        applicationId = "com.bahaa.owner"
+        minSdk = 24 // Android 7.0 — BLE Peripheral/Scanner reqs
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0.0"
+        multiDexEnabled = true
+        vectorDrawables.useSupportLibrary = true
+
+        // Test Runner
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("release") {
+            val keystorePropertiesFile = rootProject.file("keystore.properties")
+            val keystoreProperties = Properties()
+            if (keystorePropertiesFile.exists()) {
+                keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            isDebuggable = true
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            matchingFallbacks = ["release"]
+        }
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
+    buildFeatures { viewBinding = true }
+
+    packagingOptions {
+        resources.excludes.add("META-INF/*.kotlin_module")
+        jniLibs.pickFirsts.add("lib/arm64-v8a/libsqlite3.so")
+        jniLibs.pickFirsts.add("lib/armeabi-v7a/libsqlite3.so")
+    }
+
+    // Network Security Config (Cleartext only for local device IPs)
+    // Defined in res/xml/network_security_config.xml
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.12.0")
+    implementation("androidx.appcompat:appcompat:1.6.1")
+    implementation("androidx.activity:activity-ktx:1.8.2")
+    implementation("androidx.fragment:fragment-ktx:1.6.2")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
+    implementation("androidx.work:work-runtime-ktx:2.9.0") // Periodic Sync
+    implementation("com.google.firebase:firebase-messaging-ktx:23.4.0")
+    implementation("com.google.android.gms:play-services-location:21.0.1") // Geofence
+    implementation("com.google.android.gms:play-services-auth:20.7.0") // Biometric
+    implementation("androidx.security:security-crypto:1.1.0-alpha06") // EncryptedSharedPrefs
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+}
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.bahaa.owner">
+
+    <!-- ==== Permissions ==== -->
+    <!-- BLE -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
+
+    <!-- Network -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+
+    <!-- Location (Geofence, BLE Scan) -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <!-- Background / Boot / Foreground Service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Notifications -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Biometric / Camera (QR Scan) -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+    <!-- Microphone (Voice AI) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- ==== Application ==== -->
+    <application
+        android:name=".BahaaApplication"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.BahaaOwner"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        tools:replace="android:label,android:theme,android:allowBackup"
+        tools:targetApi="31">
+
+        <!-- Native Entry Point -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/Theme.BahaaOwner" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Deep Links / App Links -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="app.bahaa.ai" />
+                <data android:scheme="bahaa" android:host="vehicle" />
+            </intent-filter>
+        </activity>
+
+        <!-- Flutter Embedding v2 -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+
+        <!-- FCM -->
+        <service
+            android:name=".fcm.BahaaFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Background Service (Sync, MQTT, BLE) -->
+        <service
+            android:name="io.flutter.plugins.flutterbackgroundservice.BackgroundService"
+            android:foregroundServiceType="connectedDevice|dataSync"
+            android:exported="false" />
+
+        <!-- Boot Receiver for Auto-start Sync -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- File Provider for Firmware/Logs Sharing -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+    <!-- Queries for Intent Resolution (Android 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+</manifest>
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- producción: solo HTTPS con Pinning -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.bahaa.ai</domain>
+        <domain includeSubdomains="true">mqtt.bahaa.ai</domain>
+        <pin-set expiration="2026-01-01">
+            <pin digest="SHA-256">YOUR_PROD_PIN_1_BASE64==</pin>
+            <pin digest="SHA-256">YOUR_PROD_PIN_2_BASE64==</pin> <!-- Backup -->
+        </pin-set>
+        <trust-anchors>
+            <certificates src="@raw/prod_ca_cert" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- desarrollo: permitir IP local del dispositivo (BLE Bridge / Local API) -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain> <!-- Emulator host -->
+        <domain includeSubdomains="false">192.168.1.0/24</domain> <!-- Local LAN -->
+        <domain includeSubdomains="false">172.16.0.0/12</domain>
+        <domain includeSubdomains="false">10.0.0.0/8</domain>
+        <trust-anchors>
+            <certificates src="@raw/dev_ca_cert" />
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:bahaa_owner/app/app.dart';
+import 'package:bahaa_owner/bootstrap.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await bootstrap(); // Init DI, DB, Services, Platform Channels
+  runApp(const BahaaOwnerApp());
+}
+import 'package:get_it/get_it.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:dio/dio.dart';
+import 'package:mqtt_client/mqtt_client.dart';
+
+import 'core/config/env.dart';
+import 'core/database/app_database.dart';
+import 'core/database/dao/vehicle_dao.dart';
+import 'core/database/dao/command_dao.dart';
+import 'core/database/dao/event_dao.dart';
+import 'core/network/api_client.dart';
+import 'core/network/mqtt_manager.dart';
+import 'core/bluetooth/ble_manager.dart';
+import 'core/sync/sync_engine.dart';
+import 'core/crypto/key_store.dart';
+import 'core/crypto/jwt_manager.dart';
+import 'core/platform/platform_channel.dart';
+import 'features/auth/data/auth_repository.dart';
+import 'features/vehicle/data/vehicle_repository.dart';
+
+final getIt = GetIt.instance;
+
+Future<void> bootstrap() async {
+  // 1. Config
+  await Env.load();
+
+  // 2. Secure Storage
+  getIt.registerLazySingleton<FlutterSecureStorage>(
+    () => const FlutterSecureStorage(
+      aOptions: AndroidOptions(encryptedSharedPreferences: true),
+      iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+    ),
+  );
+
+  // 3. Database (Drift)
+  final db = AppDatabase(); // Singleton handled by Drift
+  getIt.registerSingleton<AppDatabase>(db);
+  getIt.registerFactory<VehicleDao>(() => VehicleDao(db));
+  getIt.registerFactory<CommandDao>(() => CommandDao(db));
+  getIt.registerFactory<EventDao>(() => EventDao(db));
+
+  // 4. Crypto
+  getIt.registerLazySingleton<KeyStore>(() => KeyStore(getIt<FlutterSecureStorage>()));
+  getIt.registerLazySingleton<JwtManager>(() => JwtManager(getIt<KeyStore>()));
+
+  // 5. Network
+  final dio = Dio(BaseOptions(
+    baseUrl: Env.apiBaseUrl,
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 30),
+    headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+  ))..interceptors.addAll([
+        PrettyDioLogger(requestBody: true, responseBody: true),
+        AuthInterceptor(getIt<JwtManager>()), // Auto-attach JWT
+        RetryInterceptor(),
+      ]);
+  getIt.registerLazySingleton<ApiClient>(() => ApiClient(dio));
+
+  // 6. MQTT
+  getIt.registerLazySingleton<MqttManager>(() => MqttManager(
+        host: Env.mqttHost,
+        port: Env.mqttPort,
+        clientId: 'bahaa_${getIt<KeyStore>().deviceId}',
+        jwtManager: getIt<JwtManager>(),
+      ));
+
+  // 7. BLE
+  getIt.registerLazySingleton<BleManager>(() => BleManager());
+
+  // 8. Platform Channel (Foreground Service, Boot, Notifications)
+  getIt.registerLazySingleton<PlatformChannel>(() => PlatformChannel());
+
+  // 9. Sync Engine (Offline-First)
+  getIt.registerLazySingleton<SyncEngine>(() => SyncEngine(
+        apiClient: getIt<ApiClient>(),
+        commandDao: getIt<CommandDao>(),
+        eventDao: getIt<EventDao>(),
+        mqttManager: getIt<MqttManager>(),
+      ));
+
+  // 10. Repositories
+  getIt.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(
+        apiClient: getIt<ApiClient>(),
+        jwtManager: getIt<JwtManager>(),
+        secureStorage: getIt<FlutterSecureStorage>(),
+      ));
+  getIt.registerLazySingleton<VehicleRepository>(() => VehicleRepositoryImpl(
+        apiClient: getIt<ApiClient>(),
+        vehicleDao: getIt<VehicleDao>(),
+        commandDao: getIt<CommandDao>(),
+        bleManager: getIt<BleManager>(),
+        mqttManager: getIt<MqttManager>(),
+      ));
+
+  // 11. Initialize Platform Services
+  await getIt<PlatformChannel>().initialize();
+  await getIt<SyncEngine>().start();
+  await getIt<MqttManager>().connect();
+}
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
+
+part 'app_database.g.dart';
+
+// ==== Tables ====
+@DataClassName('Vehicle')
+class Vehicles extends Table {
+  TextColumn get id => text()(); // ULID
+  TextColumn get vin => text().nullable()();
+  TextColumn get variantId => text()();
+  TextColumn get nickname => text()();
+  TextColumn get bleMac => text().nullable()();
+  TextColumn get hardwareKitId => text().nullable()();
+  TextColumn get firmwareVersion => text().nullable()();
+  BoolColumn get isPrimary => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('Command')
+class Commands extends Table {
+  TextColumn get id => text()(); // ULID
+  TextColumn get vehicleId => text()();
+  TextColumn get commandType => text()(); // remote_start, unlock, etc.
+  TextColumn get payload => text().map(StringJsonConverter()).nullable()();
+  IntColumn get state => intEnum<CommandState>(); // CREATED..VERIFIED
+  TextColumn get errorReason => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get sentAt => dateTime().nullable()();
+  DateTimeColumn get verifiedAt => dateTime().nullable()();
+  IntColumn get retryCount => integer().withDefault(const Constant(0))();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('SyncEvent')
+class SyncEvents extends Table {
+  TextColumn get id => text()(); // ULID
+  TextColumn get aggregateId => text()(); // Vehicle/Command ID
+  TextColumn get aggregateType => text()(); // Vehicle, Command
+  TextColumn get eventType => text()(); // VehicleUpdated, CommandExecuted
+  TextColumn get payload => text().map(StringJsonConverter())();
+  IntColumn get vectorClock => integer()(); // Lamport/Vector Clock
+  DateTimeColumn get timestamp => dateTime()();
+  BoolColumn get synced => boolean().withDefault(const Constant(false))();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('RainGuardState')
+class RainGuardStates extends Table {
+  TextColumn get vehicleId => text()();
+  IntColumn get intensity => intEnum<RainIntensity>(); // NONE, LIGHT, MEDIUM, HEAVY
+  BoolColumn get wipersActive => boolean()();
+  IntColumn get wiperSpeed => integer()(); // 0-7
+  BoolColumn get windowsClosed => boolean()();
+  DateTimeColumn get updatedAt => dateTime()();
+  @override
+  Set<Column> get primaryKey => {vehicleId};
+}
+
+// ==== Enums ====
+enum CommandState { created, authenticated, sent, received, accepted, executing, verified, failed, expired, unknown }
+enum RainIntensity { none, light, medium, heavy }
+
+// ==== Converters ====
+class StringJsonConverter extends TypeConverter<String, Map<String, dynamic>> {
+  const StringJsonConverter();
+  @override
+  String fromSql(Map<String, dynamic> fromDb) => jsonEncode(fromDb);
+  @override
+  Map<String, dynamic> toSql(String fromDart) => jsonDecode(fromDart) as Map<String, dynamic>;
+}
+
+// ==== Database ====
+@DriftDatabase(tables: [
+  Vehicles,
+  Commands,
+  SyncEvents,
+  RainGuardStates,
+])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+          // Indexes
+          await customStatement('CREATE INDEX idx_commands_vehicle_state ON commands(vehicle_id, state)');
+          await customStatement('CREATE INDEX idx_sync_events_unsynced ON sync_events(synced, timestamp)');
+        },
+        onUpgrade: (m, from, to) async { /* Handle migrations */ },
+      );
+}
+
+LazyDatabase _openConnection() => LazyDatabase(() async {
+  final dbFolder = await getApplicationDocumentsDirectory();
+  final file = File(p.join(dbFolder.path, 'bahaa_owner.sqlite3'));
+  return NativeDatabase.createInBackground(file);
+});
+import 'package:result_dart/result_dart.dart';
+import 'package:bahaa_owner/core/database/app_database.dart';
+import 'package:bahaa_owner/core/network/api_client.dart';
+import 'package:bahaa_owner/core/bluetooth/ble_manager.dart';
+import 'package:bahaa_owner/core/network/mqtt_manager.dart';
+import 'package:bahaa_owner/core/platform/platform_channel.dart';
+
+abstract class VehicleRepository {
+  Future<Result<Vehicle>> getVehicle(String id);
+  Future<Result<List<Vehicle>>> getVehicles();
+  Future<Result<Command>> executeCommand(String vehicleId, String type, Map<String, dynamic> payload);
+  Future<Result<void>> refreshState(String vehicleId);
+}
+
+class VehicleRepositoryImpl implements VehicleRepository {
+  final ApiClient _api;
+  final VehicleDao _vehicleDao;
+  final CommandDao _commandDao;
+  final BleManager _ble;
+  final MqttManager _mqtt;
+  final PlatformChannel _platform;
+
+  VehicleRepositoryImpl({
+    required ApiClient api,
+    required VehicleDao vehicleDao,
+    required CommandDao commandDao,
+    required BleManager ble,
+    required MqttManager mqtt,
+    required PlatformChannel platform,
+  })  : _api = api,
+        _vehicleDao = vehicleDao,
+        _commandDao = commandDao,
+        _ble = ble,
+        _mqtt = mqtt,
+        _platform = platform;
+
+  @override
+  Future<Result<Vehicle>> getVehicle(String id) async {
+    try {
+      final local = await _vehicleDao.findById(id);
+      if (local != null) return Success(local);
+      final remote = await _api.getVehicle(id);
+      await _vehicleDao.upsert(remote);
+      return Success(remote);
+    } catch (e) {
+      return Failure(Exception('Get vehicle failed: $e'));
+    }
+  }
+
+  @override
+  Future<Result<List<Vehicle>>> getVehicles() async {
+    try {
+      final local = await _vehicleDao.getAll();
+      if (local.isNotEmpty) return Success(local);
+      final remote = await _api.getVehicles();
+      await _vehicleDao.upsertAll(remote);
+      return Success(remote);
+    } catch (e) {
+      return Failure(Exception('Get vehicles failed: $e'));
+    }
+  }
+
+  /// **Verified Command Engine - Client Side Initiation**
+  @override
+  Future<Result<Command>> executeCommand(String vehicleId, String type, Map<String, dynamic> payload) async {
+    try {
+      // 1. Create Command Locally (CREATED)
+      final command = Command(
+        id: ulid(),
+        vehicleId: vehicleId,
+        commandType: type,
+        payload: payload,
+        state: CommandState.created,
+        createdAt: DateTime.now().toUtc(),
+      );
+      await _commandDao.insert(command);
+
+      // 2. Authenticate & Send via API (Cloud validates AuthZ, Compatibility, Safety)
+      final response = await _api.sendCommand(vehicleId, type, payload);
+      
+      // 3. Update Local State -> SENT / AUTHENTICATED
+      await _commandDao.updateState(command.id, CommandState.sent, sentAt: DateTime.now().toUtc());
+
+      // 4. Transport Selection (BLE if connected, else MQTT)
+      final vehicle = await _vehicleDao.findById(vehicleId);
+      final transport = (vehicle?.bleMac != null && await _ble.isConnected(vehicle!.bleMac!))
+          ? Transport.ble
+          : Transport.mqtt;
+
+      // 5. Dispatch to Controller
+      final dispatched = await switch (transport) {
+        Transport.ble => _ble.sendCommand(vehicle!.bleMac!, command),
+        Transport.mqtt => _mqtt.publishCommand(vehicleId, command),
+      };
+
+      if (!dispatched) {
+        await _commandDao.updateState(command.id, CommandState.failed, 
+            errorReason: 'Transport unavailable', verifiedAt: DateTime.now().toUtc());
+        return Failure(Exception('Command dispatch failed'));
+      }
+
+      // 6. Background Service handles: RECEIVED -> ACCEPTED -> EXECUTING -> VERIFIED/FAILED
+      // via MQTT/BLE notifications -> SyncEngine -> CommandDao.updateState
+      
+      return Success(command);
+    } catch (e) {
+      return Failure(Exception('Execute command failed: $e'));
+    }
+  }
+
+  @override
+  Future<Result<void>> refreshState(String vehicleId) => _api.refreshState(vehicleId).then((v) {
+        // Update local DB via SyncEngine logic
+        return const Success(null);
+      }).onError((e, _) => Failure(Exception('Refresh failed: $e')));
+}
+
+enum Transport { ble, mqtt }
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bahaa_owner/app/themes.dart';
+import 'package:bahaa_owner/core/utils/result.dart';
+import 'package:bahaa_owner/features/vehicle/presentation/providers/vehicle_provider.dart';
+
+class VehicleControlPage extends ConsumerWidget {
+  final String vehicleId;
+  const VehicleControlPage({super.key, required this.vehicleId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vehicleAsync = ref.watch(vehicleProvider(vehicleId));
+    final commandState = ref.watch(commandStateProvider(vehicleId));
+
+    return Scaffold(
+      appBar: AppBar(title: Text('تحكم السيارة'), centerTitle: true),
+      body: vehicleAsync.when(
+        data: (vehicle) => _ControlPanel(vehicle: vehicle, commandState: commandState),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('خطأ: $e', style: TextStyle(color: AppColors.error))),
+      ),
+    );
+  }
+}
+
+class _ControlPanel extends ConsumerWidget {
+  final Vehicle vehicle;
+  final AsyncValue<Map<String, CommandState>> commandState;
+  const _ControlPanel({required this.vehicle, required this.commandState});
+
+  void _execute(WidgetRef ref, String type, {Map<String, dynamic> payload = const {}}) {
+    ref.read(vehicleRepositoryProvider).executeCommand(vehicle.id, type, payload).then((result) {
+      if (result.isFailure()) {
+        ScaffoldMessenger.of(ref.context).showSnackBar(
+          SnackBar(content: Text('فشل الأمر: ${result.exception}'), backgroundColor: AppColors.error),
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isExecuting = (type) => commandState.maybeWhen(
+          data: (m) => m[type] == CommandState.executing || m[type] == CommandState.sent,
+          orElse: () => false,
+        );
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: ListView(
+        children: [
+          _StatusCard(vehicle: vehicle),
+          const SizedBox(height: 24),
+          Text('أوامر سريعة', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _ActionButton(
+                icon: Icons.lock_open,
+                label: vehicle.doorsLocked ? 'فتح الأبواب' : 'قفل الأبواب',
+                loading: isExecuting('unlock_doors'),
+                onTap: () => _execute(ref, 'unlock_doors', payload: {'lock': !vehicle.doorsLocked}),
+              ),
+              _ActionButton(
+                icon: Icons.window,
+                label: 'فتح/إغلاق النوافذ',
+                loading: isExecuting('windows'),
+                onTap: () => _showWindowDialog(ref),
+              ),
+              _ActionButton(
+                icon: Icons.ac_unit,
+                label: 'التكييف',
+                loading: isExecuting('climate'),
+                onTap: () => _showClimateDialog(ref),
+              ),
+              _ActionButton(
+                icon: Icons.directions_car,
+                label: 'تشغيل المحرك',
+                loading: isExecuting('remote_start'),
+                color: AppColors.success,
+                onTap: () => _confirmRemoteStart(ref),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmRemoteStart(WidgetRef ref) {
+    showDialog(context: ref.context, builder: (ctx) => AlertDialog(
+      title: const Text('تأكيد تشغيل المحرك'),
+      content: const Text('هل أنت متأكد؟ تأكد من: ناقل الحركة في (P)، فرامل اليد، غطاء المحرك مغلق.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+        FilledButton(onPressed: () { Navigator.pop(ctx); _execute(ref, 'remote_start'); }, child: const Text('تنفيذ')),
+      ],
+    ));
+  }
+}
+#!/usr/bin/env bash
+# ./build_apk.sh [debug|release|profile] [--split-per-abi]
+# ينتج: build/app/outputs/flutter-apk/app-[variant].apk
+
+set -euo pipefail
+
+BUILD_MODE="${1:-release}"
+SPLIT_ABI="${2:-}"
+FLUTTER_CHANNEL="stable"
+
+echo "🔧 BAHAA OWNER — Android APK Builder"
+echo "Mode: $BUILD_MODE | Split ABI: ${SPLIT_ABI:-false}"
+
+# 1. Check Flutter
+if ! command -v flutter &> /dev/null; then
+  echo "❌ Flutter not in PATH. Install Flutter $FLUTTER_CHANNEL first."
+  exit 1
+fi
+flutter --version
+
+# 2. Generate Code (Freezed, Drift, Riverpod, Assets)
+echo "🔄 Generating code..."
+dart run build_runner build --delete-conflicting-outputs
+
+# 3. Download Assets/Fonts (if missing)
+if [ ! -f "assets/fonts/Cairo-Regular.ttf" ]; then
+  echo "⬇️ Downloading fonts..."
+  mkdir -p assets/fonts
+  curl -L "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bwght%5D.ttf" -o assets/fonts/Cairo-Regular.ttf
+  # Add other weights manually or via script
+fi
+
+# 4. Clean
+flutter clean
+flutter pub get
+
+# 5. Android Specific: Generate Keystore if missing (DEBUG only)
+if [ "$BUILD_MODE" = "debug" ]; then
+  DEBUG_KEYSTORE="$HOME/.android/debug.keystore"
+  if [ ! -f "$DEBUG_KEYSTORE" ]; then
+    echo "🔐 Generating debug keystore..."
+    keytool -genkey -v -keystore "$DEBUG_KEYSTORE" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+  fi
+fi
+
+# 6. Build APK
+BUILD_CMD="flutter build apk --$BUILD_MODE"
+if [ -n "$SPLIT_ABI" ]; then
+  BUILD_CMD+=" --split-per-abi"
+fi
+
+echo "🚀 Running: $BUILD_CMD"
+eval "$BUILD_CMD"
+
+# 7. Verify Output
+APK_DIR="build/app/outputs/flutter-apk"
+echo "✅ Build Complete. Outputs:"
+ls -lh "$APK_DIR"/*.apk 2>/dev/null || echo "No APKs found in $APK_DIR"
+
+# 8. Install Option
+if [ "${3:-}" = "--install" ]; then
+  echo "📲 Installing to connected device..."
+  adb install -r "$APK_DIR"/app-"$BUILD_MODE".apk 2>/dev/null || adb install -r "$APK_DIR"/app-"$BUILD_MODE"-arm64-v8a.apk
+fi
+
+echo "🎉 Done."
+name: Build Android APK / AAB
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        required: true
+        default: 'release'
+        type: choice
+        options: [release, debug, profile]
+
+jobs:
+  build:
+    name: Build ${{ matrix.api_level }} - ${{ inputs.build_type || github.event.inputs.build_type || 'release' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        api_level: [28, 34] # Test min and target SDK
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Needed for version calculation
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Decode Keystore (Release Only)
+        if: github.event.inputs.build_type == 'release' || github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release/keystore.jks
+          cat > android/keystore.properties <<EOF
+          storeFile=release/keystore.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Install Dependencies & Generate Code
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Run Tests
+        run: |
+          flutter test --coverage
+          # flutter test integration_test/ -d linux (optional)
+
+      - name: Build APK
+        id: build_apk
+        run: |
+          MODE="${{ github.event.inputs.build_type || 'release' }}"
+          ./build_apk.sh "$MODE" --split-per-abi
+          echo "apk_dir=build/app/outputs/flutter-apk" >> $GITHUB_OUTPUT
+
+      - name: Build AAB (Release Only)
+        if: github.event.inputs.build_type == 'release' || github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          flutter build appbundle --release
+          echo "aab_path=build/app/outputs/bundle/release/app-release.aab" >> $GITHUB_OUTPUT
+
+      - name: Upload Artifacts (APKs)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-apks-${{ matrix.api_level }}-${{ github.event.inputs.build_type || 'release' }}
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 30
+
+      - name: Upload Artifact (AAB)
+        if: github.event.inputs.build_type == 'release' || github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-aab-release
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 90
+
+      - name: Create Release (On Tag)
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            build/app/outputs/flutter-apk/*.apk
+            build/app/outputs/bundle/release/app-release.aab
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+# 1. استنساخ/إنشاء المجلد
+mkdir bahaa_owner_android && cd bahaa_owner_android
+
+# 2. انسخ ملفات الهيكل أعلاه (أو git clone إذا كان repo)
+
+# 3. شغل سكريپت البناء (يُنشئ Keystore debug، يحمل الخطوط، يبني APK)
+chmod +x build_apk.sh
+./build_apk.sh debug --install   # للتجربة على جهاز موصول
+
+# 4. بناء إصدار إنتاج (يتطلب keystore.properties في android/)
+# أنشئ android/keystore.properties:
+# storeFile=release/keystore.jks
+# storePassword=YOUR_STORE_PASS
+# keyAlias=YOUR_KEY_ALIAS
+# keyPassword=YOUR_KEY_PASS
+./build_apk.sh release --split-per-abi
+
+# 5. الناتج النهائي:
+# build/app/outputs/flutter-apk/app-release-arm64-v8a.apk  (للأجهزة الحديثة)
+# build/app/outputs/flutter-apk/app-release-armeabi-v7a.apk (للأجهزة القديمة)
+# build/app/outputs/bundle/release/app-release.aab           (لـ Google Play)
